@@ -149,18 +149,27 @@ class LocalBrain:
             found_content = False
 
             # INTELLIGENT QUERY UNDERSTANDING
+            # Specific document reading requests (PRIORITY)
+            read_keywords = ["read", "show me the", "full", "complete", "entire", "details of", "content of"]
+            is_reading_request = any(keyword in query_lower for keyword in read_keywords) and not any(phrase in query_lower for phrase in ["show me everything", "show all"])
+
             # Meta queries about the workspace itself
             is_meta_query = any(phrase in query_lower for phrase in [
                 "what's in", "whats in", "what is in",
-                "show me everything", "show everything",
+                "show me everything", "show everything", "show all",
                 "list all", "overview", "summary"
             ]) and any(word in query_lower for word in ["notion", "workspace", "everything", "all"])
 
-            # Document queries
-            is_document_query = any(word in query_lower for word in ["document", "tell", "those", "show", "read", "details"])
+            # Document queries (general)
+            is_document_query = any(word in query_lower for word in ["document", "tell", "those"])
+
+            # PRIORITY: Check for specific document reading first
+            if is_reading_request:
+                # Handle specific document reading
+                pass  # Will be handled in the search section below
 
             # Check if asking about what's in Notion or for documents
-            if is_meta_query or is_document_query:
+            elif is_meta_query or is_document_query:
 
                 # If asking for specific documents after overview
                 if "document" in query_lower or "those" in query_lower or "tell" in query_lower:
