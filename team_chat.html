@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProHunt AI Brain - Team Chat</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 1200px;
+            height: 80vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 300px;
+            background: #f8f9fa;
+            padding: 20px;
+            border-right: 1px solid #e0e0e0;
+        }
+
+        .main-chat {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .team-member-card {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .team-member-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .team-member-card.active {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .member-info {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .member-avatar {
+            font-size: 30px;
+            margin-right: 15px;
+        }
+
+        .member-details h3 {
+            font-size: 16px;
+            color: #333;
+        }
+
+        .member-details p {
+            font-size: 12px;
+            color: #666;
+            margin-top: 2px;
+        }
+
+        .member-stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #888;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #eee;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: #fafafa;
+        }
+
+        .message {
+            margin-bottom: 20px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            text-align: right;
+        }
+
+        .message-bubble {
+            display: inline-block;
+            max-width: 70%;
+            padding: 12px 20px;
+            border-radius: 20px;
+            word-wrap: break-word;
+        }
+
+        .message.user .message-bubble {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+
+        .message.ai .message-bubble {
+            background: white;
+            color: #333;
+            border-bottom-left-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .message-meta {
+            font-size: 11px;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        .chat-input {
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        #messageInput {
+            flex: 1;
+            padding: 12px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        #messageInput:focus {
+            border-color: #667eea;
+        }
+
+        #sendBtn {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: transform 0.2s;
+        }
+
+        #sendBtn:hover {
+            transform: scale(1.05);
+        }
+
+        #sendBtn:active {
+            transform: scale(0.95);
+        }
+
+        .team-activity {
+            margin-top: 30px;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+        }
+
+        .team-activity h3 {
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .activity-dot {
+            width: 8px;
+            height: 8px;
+            background: #4caf50;
+            border-radius: 50%;
+            margin-right: 10px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .no-member-selected {
+            text-align: center;
+            color: #999;
+            padding: 40px;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <h2 style="color: #333; margin-bottom: 20px;">Team Members</h2>
+
+            <div id="teamMembers">
+                <!-- Team members will be loaded here -->
+            </div>
+
+            <div class="team-activity">
+                <h3>Team Activity</h3>
+                <div id="teamActivity">
+                    <div class="activity-item">
+                        <div class="activity-dot"></div>
+                        <span>Loading...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-chat">
+            <div class="chat-header">
+                <h2 id="chatHeader">ProHunt AI Brain</h2>
+                <span id="connectionStatus">Select a team member to start</span>
+            </div>
+
+            <div class="chat-messages" id="chatMessages">
+                <div class="no-member-selected">
+                    <h3>Welcome to ProHunt AI Brain</h3>
+                    <p style="margin-top: 10px;">Select a team member from the left to start chatting</p>
+                </div>
+            </div>
+
+            <div class="chat-input">
+                <div class="input-group">
+                    <input type="text" id="messageInput" placeholder="Type your message..." disabled>
+                    <button id="sendBtn" disabled>Send</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:8000';
+        let currentMember = null;
+        let messages = [];
+
+        // Load team members
+        async function loadTeamMembers() {
+            try {
+                const response = await fetch(`${API_URL}/`);
+                const data = await response.json();
+
+                const membersDiv = document.getElementById('teamMembers');
+                membersDiv.innerHTML = '';
+
+                data.team_members.forEach(member => {
+                    const card = document.createElement('div');
+                    card.className = 'team-member-card';
+                    card.innerHTML = `
+                        <div class="member-info">
+                            <div class="member-avatar">${member.color}</div>
+                            <div class="member-details">
+                                <h3>${member.name}</h3>
+                                <p>${member.role}</p>
+                                <p style="font-size: 10px; margin-top: 5px;">${member.email}</p>
+                            </div>
+                        </div>
+                        <div class="member-stats">
+                            <span>Messages: <span id="msg-${member.email}">0</span></span>
+                            <span>Active</span>
+                        </div>
+                    `;
+
+                    card.onclick = () => selectMember(member);
+                    membersDiv.appendChild(card);
+                });
+            } catch (error) {
+                console.error('Failed to load team members:', error);
+            }
+        }
+
+        // Select a team member
+        function selectMember(member) {
+            currentMember = member;
+
+            // Update UI
+            document.querySelectorAll('.team-member-card').forEach(card => {
+                card.classList.remove('active');
+            });
+            event.currentTarget.classList.add('active');
+
+            document.getElementById('chatHeader').textContent = `Chat as ${member.name}`;
+            document.getElementById('connectionStatus').textContent = `${member.color} ${member.role}`;
+            document.getElementById('messageInput').disabled = false;
+            document.getElementById('sendBtn').disabled = false;
+            document.getElementById('messageInput').placeholder = `Type as ${member.name}...`;
+
+            // Clear chat
+            messages = [];
+            renderMessages();
+
+            // Add welcome message
+            addMessage('ai', `Welcome ${member.name}! I'm ProHunt AI Brain. I'll provide personalized responses based on your role as ${member.role}.`);
+        }
+
+        // Send message
+        async function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+
+            if (!message || !currentMember) return;
+
+            // Add user message to chat
+            addMessage('user', message);
+            input.value = '';
+
+            // Show loading
+            const loadingId = addMessage('ai', '<div class="loading"></div>');
+
+            try {
+                const response = await fetch(`${API_URL}/chat`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        identifier: currentMember.email,
+                        message: message
+                    })
+                });
+
+                const data = await response.json();
+
+                // Remove loading and add response
+                removeMessage(loadingId);
+                addMessage('ai', data.response);
+
+                // Update stats
+                const msgCount = document.getElementById(`msg-${currentMember.email}`);
+                if (msgCount) {
+                    msgCount.textContent = data.your_stats.messages;
+                }
+
+                // Update team activity
+                updateTeamActivity();
+
+            } catch (error) {
+                removeMessage(loadingId);
+                addMessage('ai', 'Sorry, I encountered an error. Please try again.');
+                console.error('Failed to send message:', error);
+            }
+        }
+
+        // Add message to chat
+        function addMessage(type, content) {
+            const messageId = Date.now();
+            messages.push({
+                id: messageId,
+                type: type,
+                content: content,
+                timestamp: new Date()
+            });
+            renderMessages();
+            return messageId;
+        }
+
+        // Remove message
+        function removeMessage(id) {
+            messages = messages.filter(m => m.id !== id);
+            renderMessages();
+        }
+
+        // Render messages
+        function renderMessages() {
+            const chatDiv = document.getElementById('chatMessages');
+
+            if (messages.length === 0 && !currentMember) {
+                chatDiv.innerHTML = `
+                    <div class="no-member-selected">
+                        <h3>Welcome to ProHunt AI Brain</h3>
+                        <p style="margin-top: 10px;">Select a team member from the left to start chatting</p>
+                    </div>
+                `;
+                return;
+            }
+
+            chatDiv.innerHTML = messages.map(msg => `
+                <div class="message ${msg.type}">
+                    <div class="message-bubble">${msg.content}</div>
+                    <div class="message-meta">${formatTime(msg.timestamp)}</div>
+                </div>
+            `).join('');
+
+            chatDiv.scrollTop = chatDiv.scrollHeight;
+        }
+
+        // Format time
+        function formatTime(date) {
+            return date.toLocaleTimeString('en-US', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+        }
+
+        // Update team activity
+        async function updateTeamActivity() {
+            try {
+                const response = await fetch(`${API_URL}/team/activity`);
+                const data = await response.json();
+
+                const activityDiv = document.getElementById('teamActivity');
+
+                if (data.active_members.length === 0) {
+                    activityDiv.innerHTML = '<div class="activity-item"><span>No activity yet</span></div>';
+                } else {
+                    activityDiv.innerHTML = data.active_members.map(member => `
+                        <div class="activity-item">
+                            <div class="activity-dot"></div>
+                            <span>${member.color} ${member.name}: ${member.messages} messages</span>
+                        </div>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Failed to update team activity:', error);
+            }
+        }
+
+        // Event listeners
+        document.getElementById('sendBtn').onclick = sendMessage;
+        document.getElementById('messageInput').onkeypress = (e) => {
+            if (e.key === 'Enter') sendMessage();
+        };
+
+        // Initialize
+        loadTeamMembers();
+        setInterval(updateTeamActivity, 5000); // Update activity every 5 seconds
+    </script>
+</body>
+</html>

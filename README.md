@@ -39,11 +39,17 @@ npm install
 cd ..
 ```
 
-4. **Set up your Notion API Key**
+4. **Set up your Environment Variables**
 
-Edit `intelligent_notion_agent.py` and replace the API key:
-```python
-NOTION_API_KEY = "your-notion-api-key-here"
+Copy the example environment file and add your API keys:
+```bash
+cp .env.example .env
+```
+
+Then edit `.env` and add your Notion API key:
+```
+NOTION_API_KEY=your-notion-api-key-here
+# OPENAI_API_KEY=your-openai-key-here  # Optional
 ```
 
 ### Running the Application
