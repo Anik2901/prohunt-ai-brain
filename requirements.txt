@@ -1,0 +1,33 @@
+# Core API Framework
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+pydantic==2.5.0
+
+# Notion Integration
+notion-client==2.2.1
+
+# Search & NLP
+rapidfuzz==3.5.2
+duckduckgo-search==3.9.6
+
+# Vector Database & Embeddings (Production)
+chromadb==0.4.18
+sentence-transformers==2.2.2
+numpy==1.24.3
+
+# Text Processing
+beautifulsoup4==4.12.2
+tiktoken==0.5.1
+
+# Async Support
+aiohttp==3.9.1
+asyncio==3.4.3
+
+# Web Scraping
+requests==2.31.0
+
+# Environment Management
+python-dotenv==1.0.0
+
+# CORS Support
+python-multipart==0.0.6
